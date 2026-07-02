@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scegli il Verbo Giusto - Interattivo</title>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script type="text/babel">
+const { useState } = React;
+
+const QUIZ_DATA = [
+    {
+        id: 1,
+        question: "I _____ pizza",
+        hint: "(Mi piace / Mangio / Amo?)",
+        emoji: "🍕",
+        options: [
+            { text: "LIKE (Mi piace)", correct: false },
+            { text: "LOVE (Amo)", correct: false },
+            { text: "EAT (Mangio)", correct: true },
+            { text: "DRINK (Bevo)", correct: false }
+        ]
+    },
+    {
+        id: 2,
+        question: "She _____ coffee",
+        hint: "(Le piace / Beve / Ama?)",
+        emoji: "☕",
+        options: [
+            { text: "LIKES (Le piace)", correct: false },
+            { text: "LOVES (Ama)", correct: false },
+            { text: "EATS (Mangia)", correct: false },
+            { text: "DRINKS (Beve)", correct: true }
+        ]
+    },
+    {
+        id: 3,
+        question: "He _____ chocolate",
+        hint: "(Gli piace / Mangia / Ama?)",
+        emoji: "🍫",
+        options: [
+            { text: "LIKES (Gli piace)", correct: false },
+            { text: "LOVES (Ama)", correct: true },
+            { text: "EATS (Mangia)", correct: false },
+            { text: "DRINKS (Beve)", correct: false }
+        ]
+    },
+    {
+        id: 4,
+        question: "They _____ water",
+        hint: "(Gli piace / Bevono / Amano?)",
+        emoji: "💧",
+        options: [
+            { text: "LIKE (Gli piace)", correct: false },
+            { text: "LOVE (Amano)", correct: false },
+            { text: "EAT (Mangiano)", correct: false },
+            { text: "DRINK (Bevono)", correct: true }
+        ]
+    },
+    {
+        id: 5,
+        question: "We _____ pasta",
+        hint: "(Ci piace / Mangiamo / Amiamo?)",
+        emoji: "🍝",
+        options: [
+            { text: "LIKE (Ci piace)", correct: false },
+            { text: "LOVE (Amiamo)", correct: false },
+            { text: "EAT (Mangiamo)", correct: true },
+            { text: "DRINK (Beviamo)", correct: false }
+        ]
+    },
+    {
+        id: 6,
+        question: "I _____ ice cream",
+        hint: "(Mi piace / Mangio / Amo?)",
+        emoji: "🍦",
+        options: [
+            { text: "LIKE (Mi piace)", correct: false },
+            { text: "LOVE (Amo)", correct: true },
+            { text: "EAT (Mangio)", correct: false },
+            { text: "DRINK (Bevo)", correct: false }
+        ]
+    },
+    {
+        id: 7,
+        question: "Cosa significa: I LIKE PIZZA?",
+        emoji: "❓",
+        options: [
+            { text: "Io mangio pizza", correct: false },
+            { text: "Mi piace la pizza", correct: true },
+            { text: "Io amo la pizza", correct: false }
+        ]
+    },
+    {
+        id: 8,
+        question: "Cosa significa: SHE EATS SALAD?",
+        emoji: "❓",
+        options: [
+            { text: "Le piace l'insalata", correct: false },
+            { text: "Lei ama l'insalata", correct: false },
+            { text: "Lei mangia l'insalata", correct: true }
+        ]
+    },
+    {
+        id: 9,
+        question: "Cosa significa: HE DRINKS COFFEE?",
+        emoji: "❓",
+        options: [
+            { text: "Gli piace il caffè", correct: false },
+            { text: "Lui beve il caffè", correct: true },
+            { text: "Lui ama il caffè", correct: false }
+        ]
+    },
+    {
+        id: 10,
+        question: "Cosa significa: WE LOVE PASTA?",
+        emoji: "❓",
+        options: [
+            { text: "Mangiamo pasta", correct: false },
+            { text: "Ci piace la pasta", correct: false },
+            { text: "Amiamo la pasta", correct: true }
+        ]
+    },
+    {
+        id: 11,
+        question: "Come si dice: MI PIACE IL GELATO?",
+        emoji: "🍨",
+        options: [
+            { text: "I EAT ICE CREAM", correct: false },
+            { text: "I LIKE ICE CREAM", correct: true },
+            { text: "I LOVE ICE CREAM", correct: false }
+        ]
+    },
+    {
+        id: 12,
+        question: "Come si dice: LEI MANGIA LA PASTA?",
+        emoji: "🍝",
+        options: [
+            { text: "SHE LIKES PASTA", correct: false },
+            { text: "SHE EATS PASTA", correct: true },
+            { text: "SHE LOVES PASTA", correct: false }
+        ]
+    },
+    {
+        id: 13,
+        question: "Come si dice: LUI BEVE IL CAFFÈ?",
+        emoji: "☕",
+        options: [
+            { text: "HE LIKES COFFEE", correct: false },
+            { text: "HE DRINKS COFFEE", correct: true },
+            { text: "HE LOVES COFFEE", correct: false }
+        ]
+    },
+    {
+        id: 14,
+        question: "Come si dice: NOI AMIAMO LA PIZZA?",
+        emoji: "🍕❤️",
+        options: [
+            { text: "WE LIKE PIZZA", correct: false },
+            { text: "WE EAT PIZZA", correct: false },
+            { text: "WE LOVE PIZZA", correct: true }
+        ]
+    },
+    {
+        id: 15,
+        question: "Quale verbo usi per dire che TI PIACE qualcosa?",
+        emoji: "💭",
+        options: [
+            { text: "LIKE", correct: true },
+            { text: "LOVE", correct: false },
+            { text: "EAT", correct: false }
+        ]
+    }
+];
+
+function VerbChoiceQuiz() {
+    const [currentQuestion, setCurrentQuestion] = useState(0);
+    const [score, setScore] = useState(0);
+    const [showResult, setShowResult] = useState(false);
+    const [selectedAnswer, setSelectedAnswer] = useState(null);
+    const [feedback, setFeedback] = useState('');
+    const [isSpeaking, setIsSpeaking] = useState(false);
+
+    const speak = (text) => {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'it-IT';
+            utterance.rate = 0.85;
+            utterance.pitch = 1.1;
+            utterance.volume = 1;
+            
+            utterance.onstart = () => setIsSpeaking(true);
+            utterance.onend = () => setIsSpeaking(false);
+            
+            window.speechSynthesis.speak(utterance);
+        }
+    };
+
+    const handleAnswer = (isCorrect, answerText) => {
+        setSelectedAnswer(isCorrect);
+        speak(answerText);
+        
+        setTimeout(() => {
+            if (isCorrect) {
+                setScore(score + 1);
+                setFeedback('✅ CORRETTO! Bravissima!');
+                speak('Risposta corretta! Bravissima!');
+            } else {
+                setFeedback('❌ Sbagliato! Riprova!');
+                speak('Risposta sbagliata. Riprova!');
+            }
+        }, 800);
+
+        setTimeout(() => {
+            if (currentQuestion < QUIZ_DATA.length - 1) {
+                setCurrentQuestion(currentQuestion + 1);
+                setSelectedAnswer(null);
+                setFeedback('');
+            } else {
+                setShowResult(true);
+                speak(`Hai finito! Punteggio: ${score + (isCorrect ? 1 : 0)} su ${QUIZ_DATA.length}`);
+            }
+        }, 3000);
+    };
+
+    const restart = () => {
+        setCurrentQuestion(0);
+        setScore(0);
+        setShowResult(false);
+        setSelectedAnswer(null);
+        setFeedback('');
+    };
+
+    const question = QUIZ_DATA[currentQuestion];
+
+    if (showResult) {
+        const percentage = Math.round((score / QUIZ_DATA.length) * 100);
+        return (
+            <div style={styles.container}>
+                <div style={styles.resultCard}>
+                    <h1 style={styles.resultTitle}>🎉 COMPLIMENTI! 🎉</h1>
+                    <div style={styles.scoreBox}>
+                        <div style={styles.bigScore}>{score}/{QUIZ_DATA.length}</div>
+                        <div style={styles.percentage}>{percentage}%</div>
+                    </div>
+                    <button style={styles.restartButton} onClick={restart}>
+                        🔄 RICOMINCIA
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div style={styles.container}>
+            <div style={styles.header}>
+                <h1 style={styles.title}>🎯 SCEGLI IL VERBO GIUSTO 🎯</h1>
+                <div style={styles.progress}>
+                    {currentQuestion + 1} / {QUIZ_DATA.length}
+                </div>
+                <div style={styles.scoreDisplay}>
+                    ⭐ {score}
+                </div>
+            </div>
+
+            <div style={styles.questionCard}>
+                <div style={styles.questionEmoji}>{question.emoji}</div>
+                
+                <h2 style={styles.questionText}>{question.question}</h2>
+                
+                {question.hint && (
+                    <div style={styles.hint}>{question.hint}</div>
+                )}
+
+                <button 
+                    style={{
+                        ...styles.speakButton,
+                        ...(isSpeaking ? styles.speakButtonActive : {})
+                    }}
+                    onClick={() => speak(question.question)}
+                >
+                    {isSpeaking ? '🔊 ASCOLTO...' : '🔊 ASCOLTA'}
+                </button>
+
+                <button 
+                    style={styles.readAllButton}
+                    onClick={() => {
+                        const allOptions = question.options.map((opt, idx) => 
+                            `Opzione ${idx + 1}: ${opt.text}`
+                        ).join('. ');
+                        speak(`${question.question}. ${allOptions}`);
+                    }}
+                    disabled={selectedAnswer !== null}
+                >
+                    📖 TUTTE
+                </button>
+
+                <div style={styles.optionsContainer}>
+                    {question.options.map((option, index) => (
+                        <div key={index} style={styles.optionWrapper}>
+                            <button
+                                style={styles.listenOptionButton}
+                                onClick={() => speak(option.text)}
+                                disabled={selectedAnswer !== null}
+                            >
+                                🔊
+                            </button>
+                            
+                            <button
+                                style={{
+                                    ...styles.optionButton,
+                                    ...(selectedAnswer !== null && option.correct ? styles.correctButton : {}),
+                                    ...(selectedAnswer !== null && !option.correct ? styles.wrongButton : {})
+                                }}
+                                onClick={() => handleAnswer(option.correct, option.text)}
+                                disabled={selectedAnswer !== null}
+                            >
+                                {option.text}
+                            </button>
+                        </div>
+                    ))}
+                </div>
+
+                {feedback && (
+                    <div style={{
+                        ...styles.feedback,
+                        ...(feedback.includes('✅') ? styles.feedbackCorrect : styles.feedbackWrong)
+                    }}>
+                        {feedback}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+const styles = {
+    container: {
+        minHeight: '100vh',
+        background: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        padding: '15px',
+        fontFamily: 'Arial, sans-serif'
+    },
+    header: {
+        textAlign: 'center',
+        marginBottom: '20px',
+        color: 'white',
+        width: '100%'
+    },
+    title: {
+        fontSize: '32px',
+        margin: '15px 0',
+        textShadow: '2px 2px 4px rgba(0,0,0,0.3)'
+    },
+    progress: {
+        fontSize: '22px',
+        marginBottom: '8px',
+        fontWeight: 'bold'
+    },
+    scoreDisplay: {
+        fontSize: '26px',
+        backgroundColor: 'rgba(255,255,255,0.3)',
+        padding: '10px 20px',
+        borderRadius: '20px',
+        display: 'inline-block',
+        fontWeight: 'bold'
+    },
+    questionCard: {
+        backgroundColor: 'white',
+        borderRadius: '20px',
+        padding: '25px',
+        maxWidth: '100%',
+        width: '100%',
+        boxShadow: '0 15px 40px rgba(0,0,0,0.3)'
+    },
+    questionEmoji: {
+        fontSize: '70px',
+        marginBottom: '15px',
+        textAlign: 'center'
+    },
+    questionText: {
+        fontSize: '28px',
+        color: '#333',
+        marginBottom: '10px',
+        lineHeight: '1.3',
+        fontWeight: 'bold',
+        textAlign: 'center'
+    },
+    hint: {
+        fontSize: '18px',
+        color: '#666',
+        marginBottom: '20px',
+        textAlign: 'center',
+        fontStyle: 'italic'
+    },
+    speakButton: {
+        backgroundColor: '#4CAF50',
+        color: 'white',
+        border: 'none',
+        padding: '18px 30px',
+        fontSize: '22px',
+        borderRadius: '40px',
+        cursor: 'pointer',
+        marginBottom: '10px',
+        marginRight: '10px',
+        fontWeight: 'bold',
+        boxShadow: '0 4px 12px rgba(76, 175, 80, 0.4)',
+        display: 'inline-block'
+    },
+    speakButtonActive: {
+        backgroundColor: '#45a049',
+        transform: 'scale(1.05)'
+    },
+    readAllButton: {
+        backgroundColor: '#FF9800',
+        color: 'white',
+        border: 'none',
+        padding: '18px 30px',
+        fontSize: '22px',
+        borderRadius: '40px',
+        cursor: 'pointer',
+        marginBottom: '20px',
+        fontWeight: 'bold',
+        boxShadow: '0 4px 12px rgba(255, 152, 0, 0.4)',
+        display: 'inline-block'
+    },
+    optionsContainer: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '15px'
+    },
+    optionWrapper: {
+        display: 'flex',
+        gap: '10px',
+        alignItems: 'center'
+    },
+    listenOptionButton: {
+        backgroundColor: '#2196F3',
+        color: 'white',
+        border: 'none',
+        padding: '15px',
+        fontSize: '24px',
+        borderRadius: '50%',
+        cursor: 'pointer',
+        width: '60px',
+        height: '60px',
+        flexShrink: 0,
+        boxShadow: '0 3px 8px rgba(33, 150, 243, 0.4)'
+    },
+    optionButton: {
+        backgroundColor: '#f0f0f0',
+        border: '3px solid #ddd',
+        padding: '20px',
+        fontSize: '20px',
+        borderRadius: '12px',
+        cursor: 'pointer',
+        fontWeight: 'bold',
+        color: '#333',
+        flex: 1,
+        textAlign: 'left'
+    },
+    correctButton: {
+        backgroundColor: '#4CAF50',
+        color: 'white',
+        border: '3px solid #45a049'
+    },
+    wrongButton: {
+        backgroundColor: '#f44336',
+        color: 'white',
+        border: '3px solid #da190b',
+        opacity: 0.6
+    },
+    feedback: {
+        marginTop: '25px',
+        padding: '18px',
+        borderRadius: '12px',
+        fontSize: '28px',
+        fontWeight: 'bold',
+        textAlign: 'center'
+    },
+    feedbackCorrect: {
+        backgroundColor: '#d4edda',
+        color: '#155724',
+        border: '3px solid #c3e6cb'
+    },
+    feedbackWrong: {
+        backgroundColor: '#f8d7da',
+        color: '#721c24',
+        border: '3px solid #f5c6cb'
+    },
+    resultCard: {
+        backgroundColor: 'white',
+        borderRadius: '20px',
+        padding: '40px',
+        textAlign: 'center',
+        boxShadow: '0 15px 40px rgba(0,0,0,0.3)',
+        width: '100%',
+        maxWidth: '500px'
+    },
+    resultTitle: {
+        fontSize: '40px',
+        color: '#43e97b',
+        marginBottom: '25px'
+    },
+    scoreBox: {
+        marginBottom: '30px'
+    },
+    bigScore: {
+        fontSize: '70px',
+        fontWeight: 'bold',
+        color: '#4CAF50',
+        marginBottom: '8px'
+    },
+    percentage: {
+        fontSize: '42px',
+        color: '#666'
+    },
+    restartButton: {
+        backgroundColor: '#43e97b',
+        color: 'white',
+        border: 'none',
+        padding: '22px 45px',
+        fontSize: '26px',
+        borderRadius: '40px',
+        cursor: 'pointer',
+        fontWeight: 'bold',
+        boxShadow: '0 4px 12px rgba(67, 233, 123, 0.4)'
+    }
+};
+
+ReactDOM.render(<VerbChoiceQuiz />, document.getElementById('root'));
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        button {
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        button:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+    </style>
+</body>
+</html>
